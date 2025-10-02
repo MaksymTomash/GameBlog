@@ -14,6 +14,10 @@ class Post extends Model
         'user_id','category_id','title','slug','excerpt','body','published_at','is_published'
     ];
 
+     protected $casts = [
+        'published_at' => 'datetime',
+    ];
+
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

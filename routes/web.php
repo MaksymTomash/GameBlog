@@ -8,7 +8,7 @@ use App\Http\Controllers\AuthController;
 use App\Models\Post;
 use App\Models\Category;
 
-// Головна сторінка з welcome контентом
+
 Route::get('/', function () {
     $latestPosts = Post::with(['author', 'category'])
         ->latest('created_at')
@@ -24,7 +24,7 @@ Route::get('/', function () {
     return view('welcome', compact('latestPosts', 'categories'));
 })->name('home');
 
-// Роути автентифікації
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -34,14 +34,14 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Профіль користувача
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [App\Http\Controllers\ProfileController::class, 'show'])->name('profile.show');
     Route::get('/profile/edit', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
 });
 
-// Пости - спочатку специфічні роути, потім загальні
+
 Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
 
 Route::middleware('auth')->group(function () {
@@ -57,6 +57,6 @@ Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show')
 Route::resource('categories', CategoryController::class)->only(['index','show']);
 Route::resource('tags', TagController::class)->only(['index','show']);
 
-// Коментарі тільки для авторизованих користувачів
+
 Route::resource('posts.comments', CommentController::class)->only(['store', 'update', 'destroy'])->middleware('auth');
 

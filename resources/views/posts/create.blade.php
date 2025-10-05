@@ -6,58 +6,58 @@
 <div class="max-w-2xl mx-auto">
     <h2 class="text-2xl font-bold mb-6">Створити новий пост</h2>
     
-    <form action="{{ route('posts.store') }}" method="POST" class="bg-white p-6 rounded-lg shadow">
+    <form action="{{ route('posts.store') }}" method="POST" class="card-game p-6 rounded-lg shadow">
         @csrf
         
         <div class="mb-4">
-            <label for="title" class="block text-sm font-medium text-gray-700 mb-1">
+            <label for="title" class="block text-sm font-medium text-gray-300 mb-1">
                 Заголовок *
             </label>
             <input type="text" 
                    id="title" 
                    name="title" 
                    value="{{ old('title') }}"
-                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('title') border-red-500 @enderror"
+                   class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 @error('title') border-red-500 @enderror"
                    required>
             @error('title')
-                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
         
         <div class="mb-4">
-            <label for="excerpt" class="block text-sm font-medium text-gray-700 mb-1">
+            <label for="excerpt" class="block text-sm font-medium text-gray-300 mb-1">
                 Короткий опис
             </label>
             <textarea id="excerpt" 
                       name="excerpt" 
                       rows="2"
-                      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('excerpt') border-red-500 @enderror">{{ old('excerpt') }}</textarea>
+                      class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 @error('excerpt') border-red-500 @enderror">{{ old('excerpt') }}</textarea>
             @error('excerpt')
-                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
         
         <div class="mb-4">
-            <label for="body" class="block text-sm font-medium text-gray-700 mb-1">
+            <label for="body" class="block text-sm font-medium text-gray-300 mb-1">
                 Контент *
             </label>
             <textarea id="body" 
                       name="body" 
                       rows="10"
-                      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('body') border-red-500 @enderror"
+                      class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 @error('body') border-red-500 @enderror"
                       required>{{ old('body') }}</textarea>
             @error('body')
-                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
         
         <div class="mb-4">
-            <label for="category_id" class="block text-sm font-medium text-gray-700 mb-1">
+            <label for="category_id" class="block text-sm font-medium text-gray-300 mb-1">
                 Категорія
             </label>
             <select id="category_id" 
                     name="category_id"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('category_id') border-red-500 @enderror">
+                    class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 @error('category_id') border-red-500 @enderror">
                 <option value="">Виберіть категорію</option>
                 @foreach($categories as $category)
                     <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
@@ -66,39 +66,39 @@
                 @endforeach
             </select>
             @error('category_id')
-                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                <p class="text-red-400 text-sm mt-1">{{ $message }}</p>
             @enderror
         </div>
         
         <div class="mb-4">
-            <label class="block text-sm font-medium text-gray-700 mb-3">
+            <label class="block text-sm font-medium text-gray-300 mb-3">
                 Теги (оберіть один або кілька)
             </label>
             @if($tags->count() > 0)
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
                     @foreach($tags as $tag)
-                        <label class="flex items-center p-2 border border-gray-200 rounded-md hover:bg-gray-50 cursor-pointer">
+                        <label class="flex items-center p-2 border border-purple-500/30 rounded-md hover:bg-purple-500/10 cursor-pointer">
                             <input type="checkbox" 
                                    name="tags[]" 
                                    value="{{ $tag->id }}"
                                    {{ in_array($tag->id, old('tags', [])) ? 'checked' : '' }}
-                                   class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-2">
-                            <span class="text-sm text-gray-700">#{{ $tag->name }}</span>
+                                   class="rounded border-purple-500/30 text-purple-400 focus:ring-purple-500 mr-2">
+                            <span class="text-sm text-gray-300">#{{ $tag->name }}</span>
                         </label>
                     @endforeach
                 </div>
             @else
-                <p class="text-gray-500 text-sm">Поки що немає доступних тегів</p>
+                <p class="text-purple-300 text-sm">Поки що немає доступних тегів</p>
             @endif
         </div>
         
         <div class="flex gap-3">
             <button type="submit" 
-                    class="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-600 transition">
+                    class="btn-game px-6 py-2 rounded-md hover:btn-game transition">
                 Створити пост
             </button>
             <a href="{{ route('posts.index') }}" 
-               class="bg-gray-300 text-gray-700 px-6 py-2 rounded-md hover:bg-gray-400 transition">
+               class="bg-slate-600 text-gray-300 px-6 py-2 rounded-md hover:bg-slate-500 transition">
                 Скасувати
             </a>
         </div>

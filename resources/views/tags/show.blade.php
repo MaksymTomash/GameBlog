@@ -4,15 +4,15 @@
 
 @section('content')
 <div class="mb-6">
-    <nav class="text-sm text-gray-500 mb-2">
-        <a href="{{ route('home') }}" class="hover:text-gray-700">Головна</a> /
-        <a href="{{ route('tags.index') }}" class="hover:text-gray-700">Теги</a> /
-        <span class="text-gray-700">#{{ $tag->name }}</span>
+    <nav class="text-sm text-purple-300 mb-2">
+        <a href="{{ route('home') }}" class="hover:text-gray-300">Головна</a> /
+        <a href="{{ route('tags.index') }}" class="hover:text-gray-300">Теги</a> /
+        <span class="text-gray-300">#{{ $tag->name }}</span>
     </nav>
     
     <div class="flex items-center gap-3">
-        <h1 class="text-3xl font-bold text-gray-800">#{{ $tag->name }}</h1>
-        <span class="bg-gray-100 text-gray-600 px-3 py-1 rounded-full text-sm">
+        <h1 class="text-3xl font-bold glow-text">#{{ $tag->name }}</h1>
+        <span class="bg-purple-500/20 text-gray-400 px-3 py-1 rounded-full text-sm">
             {{ $posts->total() }} {{ Str::plural('пост', $posts->total()) }}
         </span>
     </div>
@@ -21,19 +21,19 @@
 @if($posts->count() > 0)
     <div class="space-y-6">
         @foreach($posts as $post)
-            <article class="bg-white p-6 rounded-lg shadow hover:shadow-md transition">
+            <article class="card-game p-6 rounded-lg shadow-purple-900/50 hover:shadow-purple-800/70 transition">
                 <h2 class="text-xl font-semibold mb-2">
                     <a href="{{ route('posts.show', $post) }}" 
-                       class="text-gray-800 hover:text-blue-600">
+                       class="glow-text hover:text-purple-400">
                         {{ $post->title }}
                     </a>
                 </h2>
                 
                 @if($post->excerpt)
-                    <p class="text-gray-600 mb-3">{{ $post->excerpt }}</p>
+                    <p class="text-gray-400 mb-3">{{ $post->excerpt }}</p>
                 @endif
                 
-                <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500">
+                <div class="flex flex-wrap items-center gap-4 text-sm text-purple-300">
                     <span>Автор: {{ $post->author->name }}</span>
                     <span>{{ $post->created_at->format('d.m.Y') }}</span>
                     
@@ -48,7 +48,7 @@
                         <div class="flex gap-1">
                             @foreach($post->tags->where('id', '!=', $tag->id) as $otherTag)
                                 <a href="{{ route('tags.show', $otherTag) }}" 
-                                   class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-xs hover:bg-gray-200">
+                                   class="bg-purple-500/20 text-gray-400 px-2 py-1 rounded text-xs hover:bg-purple-500/30">
                                     #{{ $otherTag->name }}
                                 </a>
                             @endforeach
@@ -64,9 +64,9 @@
     </div>
 @else
     <div class="text-center py-8">
-        <p class="text-gray-500 text-lg">Постів з цим тегом поки що немає</p>
+        <p class="text-purple-300 text-lg">Постів з цим тегом поки що немає</p>
         <a href="{{ route('posts.create') }}" 
-           class="inline-block mt-4 bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">
+           class="inline-block mt-4 btn-game px-4 py-2 rounded hover:btn-game transition">
             Створити пост
         </a>
     </div>

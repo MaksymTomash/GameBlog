@@ -47,7 +47,7 @@
 @endif
 
 @if(session('info'))
-    <div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded mb-6" role="alert">
+    <div class="bg-blue-900/20 border border-blue-400/50 text-blue-300 px-4 py-3 rounded mb-6" role="alert">
         <div class="flex">
             <div class="py-1">
                 <svg class="fill-current h-6 w-6 text-blue-500 mr-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">

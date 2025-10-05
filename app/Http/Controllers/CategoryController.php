@@ -11,7 +11,7 @@ class CategoryController extends Controller
         $categories = Category::withCount('posts')
         ->having('posts_count', '>', 0)
         ->orderBy('posts_count', 'desc')
-        ->paginate(15); // Використовуємо paginate()
+        ->paginate(15); 
 
         return view('categories.index', compact('categories'));
     }

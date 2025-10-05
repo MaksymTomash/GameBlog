@@ -22,15 +22,15 @@ class PostController extends Controller
 
     public function show(Post $post)
     {
-        // Завантажуємо зв'язки
+        
         $post->load(['author', 'category', 'tags', 'comments']);
 
-        // Попередній пост
+        
         $previousPost = Post::where('id', '<', $post->id)
             ->orderBy('id', 'desc')
             ->first();
 
-        // Наступний пост
+        
         $nextPost = Post::where('id', '>', $post->id)
             ->orderBy('id', 'asc')
             ->first();
@@ -56,15 +56,15 @@ class PostController extends Controller
             'tags.*' => 'exists:tags,id'
         ]);
 
-        // Генеруємо slug з заголовка
+        
         $validated['slug'] = \Str::slug($validated['title']) . '-' . time();
 
-        // Встановлюємо автора - поточного авторизованого користувача
+        
         $validated['user_id'] = Auth::id();
 
         $post = Post::create($validated);
 
-        // Обробка тегів
+        
         if ($request->has('tags') && is_array($request->tags)) {
             $post->tags()->sync($request->tags);
         }
@@ -75,7 +75,7 @@ class PostController extends Controller
 
     public function edit(Post $post)
     {
-        // Перевіряємо, чи користувач є автором поста або адміном
+        
         if (Auth::id() !== $post->user_id && !Auth::user()->isAdmin()) {
             abort(403, 'Ви не маєте права редагувати цей пост.');
         }
@@ -87,7 +87,7 @@ class PostController extends Controller
 
     public function update(Request $request, Post $post)
     {
-        // Перевіряємо, чи користувач є автором поста або адміном
+        
         if (Auth::id() !== $post->user_id && !Auth::user()->isAdmin()) {
             abort(403, 'Ви не маєте права редагувати цей пост.');
         }
@@ -100,14 +100,14 @@ class PostController extends Controller
             'tags.*' => 'exists:tags,id'
         ]);
 
-        // Оновлюємо slug якщо змінився заголовок
+        
         if ($validated['title'] !== $post->title) {
             $validated['slug'] = \Str::slug($validated['title']) . '-' . time();
         }
 
         $post->update($validated);
 
-        // Обробка тегів
+        
         if ($request->has('tags') && is_array($request->tags)) {
             $post->tags()->sync($request->tags);
         } else {
@@ -120,7 +120,7 @@ class PostController extends Controller
 
     public function destroy(Post $post)
     {
-        // Перевіряємо, чи користувач є автором поста або адміном
+        
         if (Auth::id() !== $post->user_id && !Auth::user()->isAdmin()) {
             abort(403, 'Ви не маєте права видаляти цей пост.');
         }

@@ -13,7 +13,7 @@ class TagController extends Controller
         $tags = Tag::withCount('posts')
             ->having('posts_count', '>', 0)
             ->orderBy('posts_count', 'desc')
-            ->paginate(20); // Змінено з get() на paginate()
+            ->paginate(20); 
 
         return view('tags.index', compact('tags'));
     }

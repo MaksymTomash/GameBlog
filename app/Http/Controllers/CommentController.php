@@ -21,7 +21,7 @@ class CommentController extends Controller
 
     public function update(StoreCommentRequest $request, Post $post, Comment $comment)
     {
-        // Перевірка прав: тільки автор коменту або адмін
+        
         if (auth()->id() !== $comment->user_id && !auth()->user()->isAdmin()) {
             abort(403, 'Недостатньо прав для редагування цього коментаря');
         }
@@ -34,7 +34,7 @@ class CommentController extends Controller
 
     public function destroy(Post $post, Comment $comment)
     {
-        // Перевірка прав: тільки автор коменту або адмін
+        
         if (auth()->id() !== $comment->user_id && !auth()->user()->isAdmin()) {
             abort(403, 'Недостатньо прав для видалення цього коментаря');
         }

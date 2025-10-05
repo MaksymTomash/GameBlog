@@ -43,7 +43,7 @@ class ProfileController extends Controller
             'password.confirmed' => 'Паролі не співпадають.',
         ]);
 
-        // Якщо змінюється пароль
+        
         if ($request->filled('password')) {
             if (!$request->filled('current_password')) {
                 return back()->withErrors(['current_password' => 'Введіть поточний пароль для зміни даних.']);

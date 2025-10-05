@@ -1,0 +1,69 @@
+@extends('layouts.app')
+
+@section('title', 'Вхід до системи')
+
+@section('content')
+<div class="max-w-md mx-auto">
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Вхід до системи</h2>
+        
+        <form action="{{ route('login') }}" method="POST">
+            @csrf
+            
+            <div class="mb-4">
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
+                    Email адреса
+                </label>
+                <input type="email" 
+                       id="email" 
+                       name="email" 
+                       value="{{ old('email') }}"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('email') border-red-500 @enderror"
+                       required 
+                       autofocus>
+                @error('email')
+                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            
+            <div class="mb-4">
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
+                    Пароль
+                </label>
+                <input type="password" 
+                       id="password" 
+                       name="password"
+                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('password') border-red-500 @enderror"
+                       required>
+                @error('password')
+                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+            
+            <div class="mb-6">
+                <label class="flex items-center">
+                    <input type="checkbox" 
+                           name="remember" 
+                           value="1"
+                           class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                    <span class="ml-2 text-sm text-gray-700">Запам'ятати мене</span>
+                </label>
+            </div>
+            
+            <button type="submit" 
+                    class="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                Увійти
+            </button>
+        </form>
+        
+        <div class="mt-6 text-center">
+            <p class="text-sm text-gray-600">
+                Ще немає акаунту? 
+                <a href="{{ route('register') }}" class="text-blue-500 hover:text-blue-700 font-medium">
+                    Зареєструватися
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+@endsection

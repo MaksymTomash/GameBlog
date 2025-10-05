@@ -57,7 +57,7 @@
         
         <!-- Кнопки редагування -->
         @auth
-            @if(Auth::id() === $post->user_id)
+            @if(Auth::id() === $post->user_id || Auth::user()->isAdmin())
                 <div class="flex gap-2">
                     <a href="{{ route('posts.edit', $post) }}" 
                        class="bg-yellow-400 text-white px-4 py-2 rounded hover:bg-yellow-500 transition text-sm">
@@ -98,23 +98,25 @@
             </h3>
             
             <!-- Форма додавання коментаря -->
-            <form action="{{ route('posts.comments.store', $post) }}" method="POST" class="mb-8">
-                @csrf
-                
-                <div class="mb-4">
-                    <label for="author_name" class="block text-sm font-medium text-gray-700 mb-1">
-                        Ваше ім'я
-                    </label>
-                    <input type="text" 
-                           id="author_name" 
-                           name="author_name" 
-                           value="{{ old('author_name') }}"
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('author_name') border-red-500 @enderror"
-                           placeholder="Введіть ваше ім'я">
-                    @error('author_name')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+            @auth
+                <form action="{{ route('posts.comments.store', $post) }}" method="POST" class="mb-8">
+                    @csrf
+                    
+                    <div class="mb-4">
+                        <label for="author_name" class="block text-sm font-medium text-gray-700 mb-1">
+                            Ваше ім'я
+                        </label>
+                        <input type="text" 
+                               id="author_name" 
+                               name="author_name" 
+                               value="{{ old('author_name', Auth::user()->name) }}"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 @error('author_name') border-red-500 @enderror"
+                               placeholder="Введіть ваше ім'я"
+                               readonly>
+                        @error('author_name')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
                 
                 <div class="mb-4">
                     <label for="content" class="block text-sm font-medium text-gray-700 mb-1">
@@ -136,12 +138,27 @@
                     Додати коментар
                 </button>
             </form>
+            @else
+                <div class="mb-8 p-4 bg-gray-50 rounded-lg text-center">
+                    <p class="text-gray-600 mb-3">Щоб залишити коментар, увійдіть до системи</p>
+                    <div class="space-x-3">
+                        <a href="{{ route('login') }}" 
+                           class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition">
+                            Увійти
+                        </a>
+                        <a href="{{ route('register') }}" 
+                           class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition">
+                            Реєстрація
+                        </a>
+                    </div>
+                </div>
+            @endauth
             
             <!-- Список коментарів -->
             @if($post->comments->count() > 0)
                 <div class="space-y-6">
                     @foreach($post->comments->sortByDesc('created_at') as $comment)
-                        <div class="border-l-4 border-blue-200 pl-4 pb-4 border-b border-gray-100 last:border-b-0">
+                        <div class="border-l-4 border-blue-200 pl-4 pb-4 border-b border-gray-100 last:border-b-0" id="comment-{{ $comment->id }}">
                             <div class="flex justify-between items-start mb-2">
                                 <div class="flex items-center gap-3">
                                     <div class="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center text-sm font-semibold">
@@ -157,23 +174,71 @@
                                     </div>
                                 </div>
                                 
-                                <!-- Кнопка видалення коментаря -->
-                                <form action="{{ route('posts.comments.destroy', [$post, $comment->id]) }}" 
-                                      method="POST" 
-                                      class="inline"
-                                      onsubmit="return confirm('Видалити коментар?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" 
-                                            class="text-red-500 hover:text-red-700 text-xs">
-                                        Видалити
-                                    </button>
-                                </form>
+                                <!-- Кнопки редагування/видалення коментаря - тільки для автора або адміна -->
+                                @auth
+                                    @if(Auth::id() === $comment->user_id || Auth::user()->isAdmin())
+                                        <div class="flex gap-2">
+                                            <button onclick="toggleEdit({{ $comment->id }})" 
+                                                    class="text-blue-500 hover:text-blue-700 text-xs">
+                                                Редагувати
+                                            </button>
+                                            <form action="{{ route('posts.comments.destroy', [$post, $comment]) }}" 
+                                                  method="POST" 
+                                                  class="inline"
+                                                  onsubmit="return confirm('Видалити коментар?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" 
+                                                        class="text-red-500 hover:text-red-700 text-xs">
+                                                    Видалити
+                                                </button>
+                                            </form>
+                                        </div>
+                                    @endif
+                                @endauth
                             </div>
                             
-                            <div class="text-gray-700 ml-11">
+                            <!-- Відображення коментаря -->
+                            <div class="text-gray-700 ml-11" id="comment-content-{{ $comment->id }}">
                                 {!! nl2br(e($comment->content)) !!}
                             </div>
+                            
+                            <!-- Форма редагування коментаря (спочатку прихована) -->
+                            @auth
+                                @if(Auth::id() === $comment->user_id || Auth::user()->isAdmin())
+                                    <div class="ml-11 mt-3 hidden" id="edit-form-{{ $comment->id }}">
+                                        <form action="{{ route('posts.comments.update', [$post, $comment]) }}" method="POST">
+                                            @csrf
+                                            @method('PUT')
+                                            <div class="mb-3">
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Ім'я автора</label>
+                                                <input type="text" 
+                                                       name="author_name" 
+                                                       value="{{ $comment->author_name }}"
+                                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="block text-sm font-medium text-gray-700 mb-1">Коментар</label>
+                                                <textarea name="content" 
+                                                          rows="3"
+                                                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                          required>{{ $comment->content }}</textarea>
+                                            </div>
+                                            <div class="flex gap-2">
+                                                <button type="submit" 
+                                                        class="bg-blue-500 text-white px-4 py-1 rounded text-sm hover:bg-blue-600 transition">
+                                                    Зберегти
+                                                </button>
+                                                <button type="button" 
+                                                        onclick="toggleEdit({{ $comment->id }})"
+                                                        class="bg-gray-300 text-gray-700 px-4 py-1 rounded text-sm hover:bg-gray-400 transition">
+                                                    Скасувати
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                @endif
+                            @endauth
                         </div>
                     @endforeach
                 </div>
@@ -214,4 +279,21 @@
         </nav>
     @endif
 </article>
+
+<script>
+function toggleEdit(commentId) {
+    const content = document.getElementById('comment-content-' + commentId);
+    const editForm = document.getElementById('edit-form-' + commentId);
+    
+    if (editForm.classList.contains('hidden')) {
+        // Показати форму редагування
+        content.style.display = 'none';
+        editForm.classList.remove('hidden');
+    } else {
+        // Приховати форму редагування
+        content.style.display = 'block';
+        editForm.classList.add('hidden');
+    }
+}
+</script>
 @endsection

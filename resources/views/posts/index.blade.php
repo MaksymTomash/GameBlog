@@ -29,7 +29,7 @@
                     </p>
                 </div>
                 @auth
-                    @if(Auth::id() === $post->user_id)
+                    @if(Auth::id() === $post->user_id || Auth::user()->isAdmin())
                         <div class="flex gap-2 mt-2 sm:mt-0">
                             <a href="{{ route('posts.edit', $post) }}" 
                                class="bg-yellow-400 text-white px-3 py-1 rounded hover:bg-yellow-500 transition text-sm">

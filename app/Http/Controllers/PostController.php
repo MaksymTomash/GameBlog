@@ -91,8 +91,8 @@ class PostController extends Controller
 
     public function edit(Post $post)
     {
-        // Перевіряємо, чи користувач є автором поста
-        if (Auth::id() !== $post->user_id) {
+        // Перевіряємо, чи користувач є автором поста або адміном
+        if (Auth::id() !== $post->user_id && !Auth::user()->isAdmin()) {
             abort(403, 'Ви не маєте права редагувати цей пост.');
         }
 
@@ -102,8 +102,8 @@ class PostController extends Controller
 
     public function update(Request $request, Post $post)
     {
-        // Перевіряємо, чи користувач є автором поста
-        if (Auth::id() !== $post->user_id) {
+        // Перевіряємо, чи користувач є автором поста або адміном
+        if (Auth::id() !== $post->user_id && !Auth::user()->isAdmin()) {
             abort(403, 'Ви не маєте права редагувати цей пост.');
         }
         $validated = $request->validate([
@@ -153,8 +153,8 @@ class PostController extends Controller
 
     public function destroy(Post $post)
     {
-        // Перевіряємо, чи користувач є автором поста
-        if (Auth::id() !== $post->user_id) {
+        // Перевіряємо, чи користувач є автором поста або адміном
+        if (Auth::id() !== $post->user_id && !Auth::user()->isAdmin()) {
             abort(403, 'Ви не маєте права видаляти цей пост.');
         }
 

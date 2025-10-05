@@ -29,7 +29,8 @@ class BlogSeeder extends Seeder
         // Користувач
         $user = User::factory()->create([
             'name' => 'Admin',
-            'email' => 'admin@example.com'
+            'email' => 'admin@example.com',
+            'is_admin' => true
         ]);
 
         // Пости

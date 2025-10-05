@@ -59,5 +59,7 @@ Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show')
 
 Route::resource('categories', CategoryController::class)->only(['index','show']);
 Route::resource('tags', TagController::class)->only(['index','show']);
-Route::resource('posts.comments', CommentController::class)->only(['store','destroy']);
+
+// Коментарі тільки для авторизованих користувачів
+Route::resource('posts.comments', CommentController::class)->only(['store', 'update', 'destroy'])->middleware('auth');
 

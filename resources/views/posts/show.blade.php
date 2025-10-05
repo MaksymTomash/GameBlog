@@ -98,22 +98,6 @@
                     <h4 class="text-lg font-semibold mb-4 text-gray-200 placeholder-gray-400">Залишити коментар</h4>
                     <form action="{{ route('posts.comments.store', $post) }}" method="POST">
                         @csrf
-                        
-                        <div class="mb-4">
-                            <label for="author_name" class="block text-sm font-medium text-gray-300 mb-2">
-                                Ваше ім'я
-                            </label>
-                            <input type="text" 
-                                   id="author_name" 
-                                   name="author_name" 
-                                   value="{{ old('author_name', Auth::user()->name) }}"
-                                   class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-gray-200 @error('author_name') border-red-500 @enderror"
-                                   placeholder="Введіть ваше ім'я"
-                                   readonly>
-                            @error('author_name')
-                                <p class="text-red-400 text-sm mt-2">{{ $message }}</p>
-                            @enderror
-                        </div>
                     
                         <div class="mb-6">
                             <label for="content" class="block text-sm font-medium text-gray-300 mb-2">
@@ -155,11 +139,14 @@
                         
                         <div class="flex items-center justify-between mb-4">
                             <div class="flex items-center gap-3">
+                                @php
+                                    $authorName = $comment->user ? $comment->user->name : ($comment->author_name ?: 'Анонім');
+                                @endphp
                                 <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold">
-                                    {{ substr($comment->author_name, 0, 1) }}
+                                    {{ substr($authorName, 0, 1) }}
                                 </div>
                                 <div>
-                                    <h5 class="font-semibold text-gray-200 placeholder-gray-400">{{ $comment->author_name }}</h5>
+                                    <h5 class="font-semibold text-gray-200 placeholder-gray-400">{{ $authorName }}</h5>
                                     <p class="text-sm text-gray-400">
                                         {{ $comment->created_at->format('d.m.Y H:i') }}
                                         @if($comment->created_at != $comment->updated_at)
@@ -210,14 +197,6 @@
                                     <form action="{{ route('posts.comments.update', [$post, $comment]) }}" method="POST">
                                         @csrf
                                         @method('PUT')
-                                        
-                                        <div class="mb-4">
-                                            <label class="block text-sm font-medium text-gray-300 mb-2">Ім'я автора</label>
-                                            <input type="text" 
-                                                   name="author_name" 
-                                                   value="{{ $comment->author_name }}"
-                                                   class="w-full px-4 py-3 bg-slate-800/50 border border-purple-500/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-gray-200 mb-3">
-                                        </div>
                                         
                                         <div class="mb-4">
                                             <label class="block text-sm font-medium text-gray-300 mb-2">Коментар</label>

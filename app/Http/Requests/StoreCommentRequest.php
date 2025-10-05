@@ -14,8 +14,7 @@ class StoreCommentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'author_name' => ['nullable','string','max:255'],
-            'content'     => ['required','string'],
+            'content' => ['required','string'],
         ];
     }
 }

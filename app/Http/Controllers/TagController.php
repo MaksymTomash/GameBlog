@@ -21,9 +21,8 @@ class TagController extends Controller
     public function show(Tag $tag)
     {
         $posts = $tag->posts()
-            ->published()
             ->with(['author', 'category', 'tags'])
-            ->latest('published_at')
+            ->latest('created_at')
             ->paginate(10);
 
         return view('tags.show', compact('tag', 'posts'));

@@ -23,7 +23,7 @@
                            class="text-blue-600 hover:text-blue-800 font-medium">
                             {{ $post->title }}
                         </a>
-                        <p class="text-sm text-gray-500">{{ $post->published_at->format('d.m.Y') }}</p>
+                        <p class="text-sm text-gray-500">{{ $post->created_at->format('d.m.Y') }}</p>
                     </li>
                 @endforeach
             </ul>

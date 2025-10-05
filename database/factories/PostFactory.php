@@ -21,8 +21,6 @@ class PostFactory extends Factory
             'slug' => Str::slug($title) . '-' . Str::random(5),
             'excerpt' => fake()->paragraph(),
             'body' => fake()->paragraphs(5, true),
-            'published_at' => now(),
-            'is_published' => true,
         ];
     }
 }

@@ -35,7 +35,7 @@
                 
                 <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500">
                     <span>Автор: {{ $post->author->name }}</span>
-                    <span>{{ $post->published_at->format('d.m.Y') }}</span>
+                    <span>{{ $post->created_at->format('d.m.Y') }}</span>
                     
                     @if($post->category)
                         <a href="{{ route('categories.show', $post->category) }}" 

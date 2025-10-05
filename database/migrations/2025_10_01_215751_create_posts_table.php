@@ -19,8 +19,6 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->text('excerpt')->nullable();
             $table->longText('body');
-            $table->timestamp('published_at')->nullable();
-            $table->boolean('is_published')->default(false);
             $table->timestamps();
         });
     }

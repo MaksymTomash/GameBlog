@@ -25,7 +25,7 @@
                     <p class="text-sm text-gray-500 mt-1">
                         Категорія: <span class="font-medium">{{ optional($post->category)->name ?? '—' }}</span> • 
                         Автор: <span class="font-medium">{{ $post->author->name }}</span> • 
-                        Опубліковано: <span class="font-medium">{{ $post->published_at ? $post->published_at->format('d.m.Y') : '—' }}</span>
+                        Створено: <span class="font-medium">{{ $post->created_at->format('d.m.Y') }}</span>
                     </p>
                 </div>
                 @auth

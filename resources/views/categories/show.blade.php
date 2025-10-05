@@ -36,7 +36,7 @@
                 
                 <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500">
                     <span>Автор: {{ $post->author->name }}</span>
-                    <span>{{ $post->published_at->format('d.m.Y') }}</span>
+                    <span>{{ $post->created_at->format('d.m.Y') }}</span>
                     @if($post->tags->count() > 0)
                         <div class="flex gap-1">
                             @foreach($post->tags as $tag)

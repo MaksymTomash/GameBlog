@@ -27,13 +27,11 @@ class PostController extends Controller
 
         // Попередній пост
         $previousPost = Post::where('id', '<', $post->id)
-            ->where('is_published', true)
             ->orderBy('id', 'desc')
             ->first();
 
         // Наступний пост
         $nextPost = Post::where('id', '>', $post->id)
-            ->where('is_published', true)
             ->orderBy('id', 'asc')
             ->first();
 
@@ -43,7 +41,8 @@ class PostController extends Controller
     public function create()
     {
         $categories = Category::all();
-        return view('posts.create', compact('categories'));
+        $tags = Tag::orderBy('name')->get();
+        return view('posts.create', compact('categories', 'tags'));
     }
 
     public function store(Request $request)
@@ -53,8 +52,8 @@ class PostController extends Controller
             'excerpt' => 'nullable|max:500',
             'body' => 'required',
             'category_id' => 'nullable|exists:categories,id',
-            'tags' => 'nullable|string',
-            'is_published' => 'boolean'
+            'tags' => 'nullable|array',
+            'tags.*' => 'exists:tags,id'
         ]);
 
         // Генеруємо slug з заголовка
@@ -63,26 +62,11 @@ class PostController extends Controller
         // Встановлюємо автора - поточного авторизованого користувача
         $validated['user_id'] = Auth::id();
 
-        // Встановлюємо дату публікації якщо пост публікується
-        if ($request->has('is_published') && $request->is_published) {
-            $validated['published_at'] = now();
-        }
-
         $post = Post::create($validated);
 
         // Обробка тегів
-        if ($request->filled('tags')) {
-            $tagNames = array_map('trim', explode(',', $request->tags));
-            $tagIds = [];
-
-            foreach ($tagNames as $tagName) {
-                if (!empty($tagName)) {
-                    $tag = Tag::firstOrCreate(['name' => $tagName]);
-                    $tagIds[] = $tag->id;
-                }
-            }
-
-            $post->tags()->sync($tagIds);
+        if ($request->has('tags') && is_array($request->tags)) {
+            $post->tags()->sync($request->tags);
         }
 
         return redirect()->route('posts.show', $post)
@@ -97,7 +81,8 @@ class PostController extends Controller
         }
 
         $categories = Category::all();
-        return view('posts.edit', compact('post', 'categories'));
+        $tags = Tag::orderBy('name')->get();
+        return view('posts.edit', compact('post', 'categories', 'tags'));
     }
 
     public function update(Request $request, Post $post)
@@ -111,8 +96,8 @@ class PostController extends Controller
             'excerpt' => 'nullable|max:500',
             'body' => 'required',
             'category_id' => 'nullable|exists:categories,id',
-            'tags' => 'nullable|string',
-            'is_published' => 'boolean'
+            'tags' => 'nullable|array',
+            'tags.*' => 'exists:tags,id'
         ]);
 
         // Оновлюємо slug якщо змінився заголовок
@@ -120,29 +105,11 @@ class PostController extends Controller
             $validated['slug'] = \Str::slug($validated['title']) . '-' . time();
         }
 
-        // Встановлюємо дату публікації якщо пост публікується вперше
-        if ($request->has('is_published') && $request->is_published && !$post->published_at) {
-            $validated['published_at'] = now();
-        } elseif (!$request->has('is_published')) {
-            $validated['is_published'] = false;
-            $validated['published_at'] = null;
-        }
-
         $post->update($validated);
 
         // Обробка тегів
-        if ($request->filled('tags')) {
-            $tagNames = array_map('trim', explode(',', $request->tags));
-            $tagIds = [];
-
-            foreach ($tagNames as $tagName) {
-                if (!empty($tagName)) {
-                    $tag = Tag::firstOrCreate(['name' => $tagName]);
-                    $tagIds[] = $tag->id;
-                }
-            }
-
-            $post->tags()->sync($tagIds);
+        if ($request->has('tags') && is_array($request->tags)) {
+            $post->tags()->sync($request->tags);
         } else {
             $post->tags()->sync([]);
         }

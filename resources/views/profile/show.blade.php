@@ -35,12 +35,12 @@
             <div class="text-gray-600">Всього постів</div>
         </div>
         <div class="bg-white rounded-lg shadow p-6 text-center">
-            <div class="text-3xl font-bold text-green-600 mb-2">{{ $user->posts()->where('is_published', true)->count() }}</div>
-            <div class="text-gray-600">Опубліковано</div>
+            <div class="text-3xl font-bold text-green-600 mb-2">{{ $user->posts()->count() }}</div>
+            <div class="text-gray-600">Всього постів</div>
         </div>
         <div class="bg-white rounded-lg shadow p-6 text-center">
-            <div class="text-3xl font-bold text-yellow-600 mb-2">{{ $user->posts()->where('is_published', false)->count() }}</div>
-            <div class="text-gray-600">Чернетки</div>
+            <div class="text-3xl font-bold text-blue-600 mb-2">{{ $user->posts()->with('comments')->get()->sum(function($post) { return $post->comments->count(); }) }}</div>
+            <div class="text-gray-600">Коментарів</div>
         </div>
     </div>
 
@@ -73,16 +73,6 @@
                                     @endif
                                     
                                     <span>{{ $post->created_at->format('d.m.Y') }}</span>
-                                    
-                                    @if($post->is_published)
-                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">
-                                            Опубліковано
-                                        </span>
-                                    @else
-                                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">
-                                            Чернетка
-                                        </span>
-                                    @endif
                                 </div>
                             </div>
                             

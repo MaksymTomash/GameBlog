@@ -10,15 +10,12 @@ use App\Models\Category;
 
 // Головна сторінка з welcome контентом
 Route::get('/', function () {
-    $latestPosts = Post::published()
-        ->with(['author', 'category'])
-        ->latest('published_at')
+    $latestPosts = Post::with(['author', 'category'])
+        ->latest('created_at')
         ->limit(5)
         ->get();
 
-    $categories = Category::withCount(['posts' => function ($query) {
-        $query->published();
-    }])
+    $categories = Category::withCount('posts')
     ->having('posts_count', '>', 0)
     ->orderBy('posts_count', 'desc')
     ->limit(10)

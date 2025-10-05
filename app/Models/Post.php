@@ -16,22 +16,13 @@ class Post extends Model
         'excerpt', 
         'body',
         'category_id',
-        'user_id',
-        'is_published',
-        'published_at'
+        'user_id'
     ];
 
      protected $casts = [
-        'is_published' => 'boolean',
-        'published_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
-
-     public function scopePublished($query)
-    {
-        return $query->where('is_published', true)
-                    ->whereNotNull('published_at')
-                    ->where('published_at', '<=', now());
-    }
 
     public function author(): BelongsTo
     {

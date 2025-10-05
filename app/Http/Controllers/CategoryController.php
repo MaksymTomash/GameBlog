@@ -8,9 +8,7 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::withCount(['posts' => function ($query) {
-            $query->published();
-        }])
+        $categories = Category::withCount('posts')
         ->having('posts_count', '>', 0)
         ->orderBy('posts_count', 'desc')
         ->paginate(15); // Використовуємо paginate()
@@ -21,9 +19,8 @@ class CategoryController extends Controller
     public function show(Category $category)
     {
         $posts = $category->posts()
-            ->published()
             ->with(['author', 'tags'])
-            ->latest('published_at')
+            ->latest('created_at')
             ->paginate(10);
 
         return view('categories.show', compact('category', 'posts'));
